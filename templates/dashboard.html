@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinted Deal Hunter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet", href="/static/css/dashboard.css">
+    <script src="/static/js/dashboard.js"></script>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">🛍️</div>
+            <div><h1>Deal Hunter</h1><span>by Sashi — v2.1</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</div>
+                <div class="tab" onclick="switchTab('searches')" id="tab-searches" style="display:none;">🔍 Recherches</div>
+                <div class="tab" onclick="switchTab('settings')">⚙️ Paramètres</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span id="user-badge" style="font-size:13px;color:var(--accent);font-weight:600;"></span>
+                <a href="/auth/logout" style="font-size:12px;color:var(--text-dimmer);text-decoration:none;padding:6px 12px;border-radius:8px;border:1px solid var(--glass-border);transition:all 0.2s;" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)';" onmouseout="this.style.borderColor='var(--glass-border)';this.style.color='var(--text-dimmer)';">Déconnexion</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- ═══ DASHBOARD ═══ -->
+        <div class="page active" id="page-dashboard">
+            <div class="glass stats-bar" id="stats-bar"></div>
+            <div class="feed" id="deals-feed"></div>
+        </div>
+
+        <!-- ═══ RECHERCHES ═══ -->
+        <div class="page" id="page-searches">
+            <div class="section">
+                <h2>Ajouter une recherche</h2>
+                <div class="search-add">
+                    <input type="text" id="new-search" placeholder="Ex: nike air max 97, jordan 4 retro..." onkeydown="if(event.key==='Enter')addSearch()">
+                    <button class="btn btn-primary" onclick="addSearch()">+ Ajouter</button>
+                </div>
+            </div>
+            <div class="section">
+                <h2>Recherches actives — <span id="search-count" style="color:var(--accent);">0</span></h2>
+                <div class="glass" id="search-list" style="padding:0;"></div>
+            </div>
+        </div>
+
+        <!-- ═══ PARAMÈTRES ═══ -->
+        <div class="page" id="page-settings">
+            <h2 id="settings-title" style="margin-bottom:20px;">⚙️ Mes paramètres</h2>
+
+            <div class="glass config-section">
+                <h3>📉 Seuil de réduction</h3>
+                <div class="config-row">
+                    <div>
+                        <div class="config-label">Réduction minimum pour notifier</div>
+                        <div class="config-sublabel">Notifie uniquement si le prix est X% sous la moyenne</div>
+                    </div>
+                    <input type="range" id="threshold-slider" min="30" max="95" step="5" oninput="document.getElementById('threshold-val').textContent=this.value+'%'">
+                    <span class="val-display" id="threshold-val">75%</span>
+                </div>
+            </div>
+
+            <div class="glass config-section">
+                <h3>📦 États acceptés</h3>
+                <p style="color:var(--text-dimmer);font-size:13px;margin-bottom:14px;">Tout décoché = pas de filtre</p>
+                <div class="checkbox-group" id="conditions-group"></div>
+            </div>
+
+            <div class="glass config-section">
+                <h3>📏 Tailles</h3>
+                <p style="color:var(--text-dimmer);font-size:13px;margin-bottom:14px;">Aucune sélection = toutes les tailles</p>
+                <div style="margin-bottom:14px;">
+                    <div style="color:var(--text-dim);font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Vêtements</div>
+                    <div class="checkbox-group" id="sizes-clothes"></div>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <div style="color:var(--text-dim);font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Chaussures</div>
+                    <div class="checkbox-group" id="sizes-shoes"></div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;margin-top:14px;">
+                    <input type="text" id="custom-size" placeholder="Taille perso (ex: 42.5)" style="width:220px;" onkeydown="if(event.key==='Enter')addCustomSize()">
+                    <button class="btn btn-primary btn-sm" onclick="addCustomSize()">+ Ajouter</button>
+                </div>
+            </div>
+
+            <!-- ADMIN ONLY -->
+            <div id="admin-settings" style="display:none;">
+                <h2 style="margin:28px 0 16px;color:var(--orange);">🔐 Admin — Paramètres globaux</h2>
+                <div class="glass config-section">
+                    <h3>💰 Prix suspect</h3>
+                    <div class="config-row">
+                        <div>
+                            <div class="config-label">Seuil de prix suspect</div>
+                            <div class="config-sublabel">En dessous, marqué comme suspect pour tout le monde</div>
+                        </div>
+                        <input type="number" id="suspicious-price" min="1" max="20" step="1" style="width:100px;">
+                        <span style="color:var(--text-dim);">€</span>
+                    </div>
+                </div>
+                <div class="glass config-section">
+                    <h3>⏱️ Intervalle de scan</h3>
+                    <div class="config-row">
+                        <div>
+                            <div class="config-label">Secondes entre chaque cycle</div>
+                            <div class="config-sublabel">Plus bas = plus rapide mais plus de risque de ban</div>
+                        </div>
+                        <input type="number" id="interval-input" min="30" max="600" step="10" style="width:100px;">
+                        <span style="color:var(--text-dim);">sec</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="saveSettings()" style="padding:14px 48px;font-size:15px;margin-top:8px;">
+                💾 Sauvegarder
+            </button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="refresh-bar">
+        <span><span class="pulse">●</span> Live — refresh 3s</span>
+        <span id="last-update"></span>
+    </div>
+
+</body>
+
+</html>

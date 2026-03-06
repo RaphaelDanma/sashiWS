@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deal Hunter — Connexion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet", href="/static/css/index.css">
+    <script src="/static/js/scripts.js"></script>
+</head>
+
+<body>
+    <div class="login-box">
+        <div class="logo">
+            <div class="logo-icon">🛍️</div>
+            <h1>Deal Hunter</h1>
+            <div class="sub">Connecte-toi pour accéder au dashboard</div>
+        </div>
+
+        <div class="tabs">
+            <div class="ltab active" onclick="switchForm(event, 'login')">Connexion</div>
+            <div class="ltab" onclick="switchForm(event, 'register')">Créer un compte</div>
+        </div>
+
+        <div class="error" id="error"></div>
+        <div class="success" id="success"></div>
+
+        <div class="form-page active" id="form-login">
+            <div class="field">
+                <label>Pseudo</label>
+                <input type="text" id="login-user" placeholder="Ton pseudo" autocomplete="username">
+            </div>
+            <div class="field">
+                <label>Mot de passe</label>
+                <input type="password" id="login-pass" placeholder="••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+            </div>
+            <button class="btn-submit" onclick="doLogin()">Se connecter</button>
+        </div>
+
+        <div class="form-page" id="form-register">
+            <div class="field">
+                <label>Pseudo</label>
+                <input type="text" id="reg-user" placeholder="Choisis un pseudo (min 3 car.)" autocomplete="username">
+            </div>
+            <div class="field">
+                <label>Mot de passe</label>
+                <input type="password" id="reg-pass" placeholder="Min 4 caractères" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+            </div>
+            <button class="btn-submit" onclick="doRegister()">Créer mon compte</button>
+        </div>
+    </div>
+
+</body>
+</html>
